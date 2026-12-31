@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Radar</title>
+<style>
+:root{color-scheme:dark;--champagne:#F0E6D2;--gold:#C6A227;--noir:#141210;--smoke:#6F6A5E;--panel:#1f1c18;--line:#3a352c;--muted:#b5ac9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noir);color:var(--champagne);font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:1160px;margin:auto;padding:32px 20px 56px}
+header{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between;margin-bottom:20px}
+h1{margin:0;font-size:44px;line-height:1.1;font-weight:800}
+h1 span{color:var(--gold)}
+form{display:flex;flex-wrap:wrap;gap:12px;flex:1;max-width:640px}
+label{flex:1 1 150px;font-size:14px;color:var(--muted)}
+select{display:block;width:100%;height:46px;margin-top:4px;padding:0 14px;font:inherit;color:var(--champagne);background:var(--panel);border:1px solid var(--line);border-radius:14px;cursor:pointer}
+select:hover{border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.search{display:flex;flex:1 1 100%;min-width:0;max-width:100%;gap:10px}
+.search input{flex:1;min-width:0;height:48px;padding:0 16px;font:inherit;color:var(--champagne);background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.search input::placeholder{color:var(--muted)}
+.search input:hover{border-color:var(--gold)}
+.search button{padding:0 24px;font:inherit;font-weight:700;color:var(--noir);background:var(--gold);border:0;border-radius:14px;cursor:pointer}
+.search button:hover{background:var(--champagne)}
+#status{color:var(--muted);min-height:26px;margin:0 0 12px}
+#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{position:relative;display:flex;flex-direction:column;min-width:0;padding:24px;border-radius:24px;background:var(--panel);border:1px solid var(--line);--soft:var(--muted);transition:transform .15s}
+article:hover{transform:translateY(-3px)}
+article:nth-child(1),article:nth-child(2){grid-column:1/-1;color:var(--noir);--soft:var(--noir);border:0;padding:32px}
+article:nth-child(1){background:var(--champagne)}
+article:nth-child(2){background:var(--gold)}
+article:nth-child(3){background:#5f5a50;border:0;--soft:var(--champagne)}
+article:nth-child(1) h2,article:nth-child(2) h2{font-size:28px}
+h2{margin:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere;text-align:right}
+h2 a{color:inherit;text-decoration:none}
+h2 a::after{content:"";position:absolute;inset:0;border-radius:24px}
+h2 a:hover{text-decoration:underline}
+article p{text-align:right;margin:8px 0 20px;max-width:75ch;overflow-wrap:anywhere;color:var(--soft);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kinds span{padding:3px 12px;font-size:14px;border:1px solid currentColor;border-radius:99px}
+.actions{position:relative;z-index:1;align-self:flex-start;display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.explain,.translate{border:1px solid transparent;padding:9px 20px;font:inherit;font-weight:700;border-radius:12px;text-decoration:none;color:var(--noir);background:var(--gold)}
+article:nth-child(-n+2) .explain{color:var(--champagne);background:var(--noir)}
+article .translate{color:inherit;background:none;border-color:currentColor}
+.explain:hover,.translate:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;margin-top:auto;font-size:14px;color:var(--soft)}
+.meta b{font-size:22px;color:var(--gold)}
+article:nth-child(-n+3) .meta b{color:inherit}
+.meta .date{margin-right:auto}
+#more{display:block;margin:28px auto 0;padding:12px 36px;font:inherit;font-weight:700;color:var(--noir);background:var(--gold);border:0;border-radius:14px;cursor:pointer}
+#more:hover{background:var(--champagne)}
+#more:disabled{opacity:.6;cursor:wait}
+#more[hidden]{display:none}
+@media(max-width:700px){header{display:block}form{margin-top:20px}label{flex-basis:120px}#results{grid-template-columns:minmax(0,1fr)}h1{font-size:36px}article:nth-child(n){padding:20px}article:nth-child(-n+2) h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){article{transition:none}article:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 dir="ltr">AI <span>Radar</span></h1>
+<form id="filters">
+<div class="search"><input id="text" type="search" maxlength="100" aria-label="بحث في المشاريع" placeholder="ابحث بالإنجليزي، مثل excel"><button type="submit">بحث</button></div>
+<label>الموضوع<select id="topic"><option value="">كل المواضيع</option><option selected>ai<option>llm<option>ai-agents<option>rag<option>mcp<option>ollama<option>automation</select></label>
+<label>أُنشئ خلال<select id="days"><option value="7">آخر 7 أيام<option value="30" selected>آخر 30 يومًا<option value="90">آخر 90 يومًا<option value="180">آخر 6 أشهر<option value="365">آخر سنة<option value="0">كل الأوقات</select></label>
+<label>لغة البرمجة<select id="language"><option value="">الكل<option>Python<option>TypeScript<option>JavaScript<option>Go<option>Rust<option value="C#">C#&lrm;</select></label>
+</form>
+</header>
+<p id="status" role="status"></p>
+<div id="results"></div>
+<button id="more" type="button" hidden>عرض 100 مشروع إضافي</button>
+</main>
+<script>
+const PAGE_SIZE = 100;
+const MAX_RESULTS = 1000; // GitHub search never returns more than this
+const $ = id => document.getElementById(id);
+const cache = new Map();
+let latest = 0, query = "", page = 0, shown = new Set();
+
+function el(tag, text, props = {}) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.textContent = text;
+  return node;
+}
+
+async function search(q, pageNumber) {
+  const url = "https://api.github.com/search/repositories?" +
+    new URLSearchParams({ q, sort: "stars", order: "desc", per_page: PAGE_SIZE, page: pageNumber });
+  if (cache.has(url)) return cache.get(url);
+  const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+  if (response.status === 403 || response.status === 429)
+    throw new Error("وصلت حد طلبات GitHub. انتظر دقيقة ثم حاول مرة ثانية.");
+  if (response.status === 422) throw new Error("GitHub لم يفهم البحث. جرّب كلمات أبسط.");
+  if (!response.ok) throw new Error("خطأ من GitHub: " + response.status);
+  const data = await response.json();
+  cache.set(url, data);
+  return data;
+}
+
+const KINDS = [
+  [/\bmcp\b|model context protocol/, "يربط الذكاء الاصطناعي ببرامج أخرى"],
+  [/\bskills?\b/, "مهارات جاهزة للمساعد الذكي"],
+  [/\brag\b|retrieval|knowledge[- ]base/, "يجيب من ملفاتك"],
+  [/\bcoding|code[- ](agent|review|generation|assistant)/, "مساعد برمجة"],
+  [/\bagents?\b|agentic/, "وكيل ينفذ مهام"],
+  [/\bollama\b|local[- ](first|llm|ai)|self[- ]hosted|llama\.?cpp/, "يعمل على جهازك"],
+  [/workflow|automation|\bn8n\b/, "أتمتة مهام"],
+  [/\bvideos?\b/, "فيديو"],
+  [/image[- ](generation|editing)|text-to-image|diffusion|comfyui/, "صور"],
+  [/\bvoice\b|speech|\btts\b|\basr\b|\baudio\b/, "صوت وكلام"],
+  [/chatbot|chat[- ](app|ui)/, "دردشة"],
+  [/tutorial|textbook|course|awesome|learning-resources|\bguide\b/, "تعليم ومراجع"],
+  [/security|pentest|vulnerabilit/, "أمن معلومات"],
+  [/benchmark|evaluation/, "قياس أداء النماذج"],
+];
+
+function kindsOf(repo) {
+  const text = [repo.name, repo.description, ...(repo.topics || [])].join(" ").toLowerCase();
+  return KINDS.filter(([pattern]) => pattern.test(text)).slice(0, 3).map(([, label]) => label);
+}
+
+function explainPrompt(repo) {
+  return `اشرح لي هذا المشروع بالعربي وببساطة: ${repo.html_url}
+افتح الرابط واقرأ الـ README أولًا، ثم أجب باختصار:
+1. ماذا يعمل؟
+2. مثال عملي على استخدامه.
+3. لمن يفيد؟
+4. ماذا أحتاج لتشغيله؟ وهل هو مجاني؟
+5. هل فيه ما يدعو للحذر قبل تثبيته؟
+إذا لم تستطع فتح الرابط فقل ذلك ولا تخمّن.`;
+}
+
+function explainLink(repo) {
+  const prompt = explainPrompt(repo);
+  const link = el("a", "اشرح لي بالعربي", { className: "explain", target: "_blank", rel: "noopener",
+    href: "https://claude.ai/new?q=" + encodeURIComponent(prompt) });
+  // Copy too, in case Claude opens with an empty prompt box
+  link.addEventListener("click", () => {
+    navigator.clipboard?.writeText(prompt).then(() => {
+      link.textContent = "نُسخ السؤال ✓";
+      setTimeout(() => { link.textContent = "اشرح لي بالعربي"; }, 4000);
+    }).catch(() => {});
+  });
+  return link;
+}
+
+function card(repo) {
+  const age = Math.max(Math.floor((Date.now() - new Date(repo.created_at)) / 864e5), 1);
+  const article = document.createElement("article");
+  const title = document.createElement("h2");
+  title.append(el("a", repo.full_name, { href: repo.html_url, target: "_blank", rel: "noopener", dir: "ltr" }));
+  const meta = el("div", "", { className: "meta" });
+  meta.append(el("b", "★ " + repo.stargazers_count.toLocaleString("en"), { dir: "ltr" }),
+    el("span", Math.floor(repo.stargazers_count / age).toLocaleString("en") + " نجمة / يوم"),
+    el("span", (repo.language || "N/A") + " · " + repo.created_at.slice(0, 10), { className: "date", dir: "ltr" }));
+  const kinds = el("div", "", { className: "kinds" });
+  kinds.append(...kindsOf(repo).map(label => el("span", label)));
+  const actions = el("div", "", { className: "actions" });
+  actions.append(explainLink(repo), el("a", "ترجمة الصفحة", { className: "translate", target: "_blank", rel: "noopener",
+    href: "https://translate.google.com/translate?sl=auto&tl=ar&u=" + encodeURIComponent(repo.html_url) }));
+  article.append(title);
+  if (kinds.childElementCount) article.append(kinds);
+  article.append(el("p", repo.description || "بدون وصف", { dir: "auto" }), meta,
+    actions);
+  return article;
+}
+
+async function loadPage() {
+  const id = ++latest;
+  $("more").disabled = true;
+  $("status").textContent = "جارٍ التحميل...";
+  try {
+    const data = await search(query, page + 1);
+    if (id !== latest) return;
+    page++;
+    const fresh = data.items.filter(repo => !shown.has(repo.id));
+    fresh.forEach(repo => shown.add(repo.id));
+    $("results").append(...fresh.map(card));
+    $("status").textContent = shown.size
+      ? `المعروض ${shown.size.toLocaleString("en")} من ${data.total_count.toLocaleString("en")} مشروع`
+      : "لا توجد نتائج. جرّب كلمة إنجليزية أبسط، أو مدة أطول، أو «كل المواضيع».";
+    $("more").hidden = page * PAGE_SIZE >= Math.min(data.total_count, MAX_RESULTS);
+  } catch (error) {
+    if (id !== latest) return;
+    $("status").textContent = error instanceof TypeError ? "تعذر الاتصال بـ GitHub. تأكد من الإنترنت." : error.message;
+    $("more").hidden = false;
+    $("more").textContent = "إعادة المحاولة";
+    $("more").disabled = false;
+    return;
+  }
+  $("more").textContent = "عرض 100 مشروع إضافي";
+  $("more").disabled = false;
+}
+
+function reset() {
+  const days = Number($("days").value);
+  const parts = [$("text").value.trim()];
+  if ($("topic").value) parts.push(`topic:${$("topic").value}`);
+  if ($("language").value) parts.push(`language:${$("language").value}`);
+  if (days) parts.push(`created:>=${new Date(Date.now() - days * 864e5).toISOString().slice(0, 10)}`);
+  query = parts.filter(Boolean).join(" ") || "stars:>1";
+  page = 0;
+  shown = new Set();
+  $("results").replaceChildren();
+  $("more").hidden = true;
+  loadPage();
+}
+
+$("filters").addEventListener("change", event => { if (event.target !== $("text")) reset(); });
+$("filters").addEventListener("submit", event => { event.preventDefault(); reset(); });
+$("text").addEventListener("input", () => { if (!$("text").value) reset(); });
+$("more").addEventListener("click", loadPage);
+reset();
+</script>
+<script data-goatcounter="https://alialnaji.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
