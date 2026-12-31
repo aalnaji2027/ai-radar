@@ -14,7 +14,7 @@ Discover the newest, most-starred AI projects on GitHub, with an Arabic interfac
 
 <div dir="rtl">
 
-## ما هي؟
+## تعريف الأداة
 
 كل يوم تظهر مشاريع ذكاء اصطناعي جديدة على GitHub. AI Radar يجمع لك الجديد منها في صفحة واحدة، مرتبة حسب عدد النجوم، ويساعدك تفهم عمل كل مشروع بالعربي.
 
