@@ -17,6 +17,12 @@ label{flex:1 1 150px;font-size:14px;color:var(--muted)}
 select{display:block;width:100%;height:46px;margin-top:4px;padding:0 14px;font:inherit;color:var(--champagne);background:var(--panel);border:1px solid var(--line);border-radius:14px;cursor:pointer}
 select:hover{border-color:var(--gold)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.search{display:flex;flex:1 1 100%;min-width:0;max-width:100%;gap:10px}
+.search input{flex:1;min-width:0;height:48px;padding:0 16px;font:inherit;color:var(--champagne);background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.search input::placeholder{color:var(--muted)}
+.search input:hover{border-color:var(--gold)}
+.search button{padding:0 24px;font:inherit;font-weight:700;color:var(--noir);background:var(--gold);border:0;border-radius:14px;cursor:pointer}
+.search button:hover{background:var(--champagne)}
 #status{color:var(--muted);min-height:26px;margin:0 0 12px}
 #results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 article{position:relative;display:flex;flex-direction:column;min-width:0;padding:24px;border-radius:24px;background:var(--panel);border:1px solid var(--line);--soft:var(--muted);transition:transform .15s}
@@ -55,8 +61,9 @@ article:nth-child(-n+3) .meta b{color:inherit}
 <header>
 <h1 dir="ltr">AI <span>Radar</span></h1>
 <form id="filters">
-<label>الموضوع<select id="topic"><option>ai<option>llm<option>ai-agents<option>rag<option>mcp<option>ollama<option>automation</select></label>
-<label>أُنشئ خلال<select id="days"><option value="7">آخر 7 أيام<option value="30" selected>آخر 30 يومًا<option value="90">آخر 90 يومًا<option value="180">آخر 6 أشهر<option value="365">آخر سنة</select></label>
+<div class="search"><input id="text" type="search" maxlength="100" aria-label="بحث في المشاريع" placeholder="ابحث بالإنجليزي، مثل excel"><button type="submit">بحث</button></div>
+<label>الموضوع<select id="topic"><option value="">كل المواضيع</option><option selected>ai<option>llm<option>ai-agents<option>rag<option>mcp<option>ollama<option>automation</select></label>
+<label>أُنشئ خلال<select id="days"><option value="7">آخر 7 أيام<option value="30" selected>آخر 30 يومًا<option value="90">آخر 90 يومًا<option value="180">آخر 6 أشهر<option value="365">آخر سنة<option value="0">كل الأوقات</select></label>
 <label>لغة البرمجة<select id="language"><option value="">الكل<option>Python<option>TypeScript<option>JavaScript<option>Go<option>Rust<option value="C#">C#&lrm;</select></label>
 </form>
 </header>
@@ -84,6 +91,7 @@ async function search(q, pageNumber) {
   const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
   if (response.status === 403 || response.status === 429)
     throw new Error("وصلت حد طلبات GitHub. انتظر دقيقة ثم حاول مرة ثانية.");
+  if (response.status === 422) throw new Error("GitHub لم يفهم البحث. جرّب كلمات أبسط.");
   if (!response.ok) throw new Error("خطأ من GitHub: " + response.status);
   const data = await response.json();
   cache.set(url, data);
@@ -171,7 +179,7 @@ async function loadPage() {
     $("results").append(...fresh.map(card));
     $("status").textContent = shown.size
       ? `المعروض ${shown.size.toLocaleString("en")} من ${data.total_count.toLocaleString("en")} مشروع`
-      : "لا توجد نتائج. جرّب مدة أطول.";
+      : "لا توجد نتائج. جرّب كلمة إنجليزية أبسط، أو مدة أطول، أو «كل المواضيع».";
     $("more").hidden = page * PAGE_SIZE >= Math.min(data.total_count, MAX_RESULTS);
   } catch (error) {
     if (id !== latest) return;
@@ -186,9 +194,12 @@ async function loadPage() {
 }
 
 function reset() {
-  const since = new Date(Date.now() - $("days").value * 864e5).toISOString().slice(0, 10);
-  query = `topic:${$("topic").value} created:>=${since}`;
-  if ($("language").value) query += ` language:${$("language").value}`;
+  const days = Number($("days").value);
+  const parts = [$("text").value.trim()];
+  if ($("topic").value) parts.push(`topic:${$("topic").value}`);
+  if ($("language").value) parts.push(`language:${$("language").value}`);
+  if (days) parts.push(`created:>=${new Date(Date.now() - days * 864e5).toISOString().slice(0, 10)}`);
+  query = parts.filter(Boolean).join(" ") || "stars:>1";
   page = 0;
   shown = new Set();
   $("results").replaceChildren();
@@ -196,7 +207,9 @@ function reset() {
   loadPage();
 }
 
-$("filters").addEventListener("change", reset);
+$("filters").addEventListener("change", event => { if (event.target !== $("text")) reset(); });
+$("filters").addEventListener("submit", event => { event.preventDefault(); reset(); });
+$("text").addEventListener("input", () => { if (!$("text").value) reset(); });
 $("more").addEventListener("click", loadPage);
 reset();
 </script>
