@@ -63,7 +63,7 @@ article:nth-child(-n+3) .meta b{color:inherit}
 <form id="filters">
 <div class="search"><input id="text" type="search" maxlength="100" aria-label="بحث في المشاريع" placeholder="ابحث بالإنجليزي، مثل agent"><button type="submit">بحث</button></div>
 <label>الموضوع<select id="topic"><option value="">كل المواضيع</option><option selected>ai<option>llm<option>ai-agents<option>rag<option>mcp<option>ollama<option>automation</select></label>
-<label>أُنشئ خلال<select id="days"><option value="7">آخر 7 أيام<option value="30" selected>آخر 30 يومًا<option value="90">آخر 90 يومًا<option value="180">آخر 6 أشهر<option value="365">آخر سنة<option value="0">كل الأوقات</select></label>
+<label>أُنشئ خلال<select id="days"><option value="new">أحدث 50 مشروعًا</option><option value="7">آخر 7 أيام<option value="30" selected>آخر 30 يومًا<option value="90">آخر 90 يومًا<option value="180">آخر 6 أشهر<option value="365">آخر سنة<option value="0">كل الأوقات</select></label>
 <label>لغة البرمجة<select id="language"><option value="">الكل<option>Python<option>TypeScript<option>JavaScript<option>Go<option>Rust<option value="C#">C#&lrm;</select></label>
 </form>
 </header>
@@ -73,10 +73,11 @@ article:nth-child(-n+3) .meta b{color:inherit}
 </main>
 <script>
 const PAGE_SIZE = 100;
+const NEWEST_COUNT = 50;
 const MAX_RESULTS = 1000; // GitHub search never returns more than this
 const $ = id => document.getElementById(id);
 const cache = new Map();
-let latest = 0, query = "", page = 0, shown = new Set();
+let newest = false, latest = 0, query = "", page = 0, shown = new Set();
 
 function el(tag, text, props = {}) {
   const node = Object.assign(document.createElement(tag), props);
@@ -84,9 +85,9 @@ function el(tag, text, props = {}) {
   return node;
 }
 
-async function search(q, pageNumber) {
+async function search(q, pageNumber, sort = "stars") {
   const url = "https://api.github.com/search/repositories?" +
-    new URLSearchParams({ q, sort: "stars", order: "desc", per_page: PAGE_SIZE, page: pageNumber });
+    new URLSearchParams({ q, sort, order: "desc", per_page: PAGE_SIZE, page: pageNumber });
   if (cache.has(url)) return cache.get(url);
   const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
   if (response.status === 403 || response.status === 429)
@@ -145,14 +146,48 @@ function explainLink(repo) {
   return link;
 }
 
+function ago(date) {
+  const minutes = Math.max(Math.round((Date.now() - new Date(date)) / 6e4), 1);
+  const format = new Intl.RelativeTimeFormat("ar-u-nu-latn");
+  if (minutes < 60) return format.format(-minutes, "minute");
+  if (minutes < 1440) return format.format(-Math.round(minutes / 60), "hour");
+  return format.format(-Math.round(minutes / 1440), "day");
+}
+
+// GitHub search cannot sort by creation time, so find a time window that holds
+// 50 to 100 projects, fetch all of it in one page, and sort it here.
+async function findNewest() {
+  const YEAR = 8760;
+  let hours = 12, tooShort = 0, tooLong = 0, best = [];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const since = new Date(Math.floor((Date.now() - hours * 36e5) / 6e4) * 6e4).toISOString().slice(0, 19) + "Z";
+    const data = await search(`${query} size:>=20 created:>=${since}`.trim(), 1, "updated");
+    const count = data.total_count;
+    if (count > PAGE_SIZE) {
+      tooLong = hours;
+      best = data.items;
+      hours = tooShort ? Math.sqrt(tooShort * tooLong) : hours * 75 / count;
+    } else {
+      if (count >= NEWEST_COUNT || hours >= YEAR) { best = data.items; break; }
+      if (!tooLong) best = data.items;
+      tooShort = hours;
+      hours = tooLong ? Math.sqrt(tooShort * tooLong) : count ? Math.min(hours * 75 / count, YEAR) : YEAR;
+    }
+  }
+  return [...best].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, NEWEST_COUNT);
+}
+
 function card(repo) {
   const age = Math.max(Math.floor((Date.now() - new Date(repo.created_at)) / 864e5), 1);
   const article = document.createElement("article");
   const title = document.createElement("h2");
   title.append(el("a", repo.full_name, { href: repo.html_url, target: "_blank", rel: "noopener", dir: "ltr" }));
   const meta = el("div", "", { className: "meta" });
-  meta.append(el("b", "★ " + repo.stargazers_count.toLocaleString("en"), { dir: "ltr" }),
-    el("span", Math.floor(repo.stargazers_count / age).toLocaleString("en") + " نجمة / يوم"),
+  const stars = "★ " + repo.stargazers_count.toLocaleString("en");
+  if (newest) meta.append(el("b", ago(repo.created_at)), el("span", stars, { dir: "ltr" }));
+  else meta.append(el("b", stars, { dir: "ltr" }),
+    el("span", Math.floor(repo.stargazers_count / age).toLocaleString("en") + " نجمة / يوم"));
+  meta.append(
     el("span", (repo.language || "N/A") + " · " + repo.created_at.slice(0, 10), { className: "date", dir: "ltr" }));
   const kinds = el("div", "", { className: "kinds" });
   kinds.append(...kindsOf(repo).map(label => el("span", label)));
@@ -171,6 +206,15 @@ async function loadPage() {
   $("more").disabled = true;
   $("status").textContent = "جارٍ التحميل...";
   try {
+    if (newest) {
+      const repos = await findNewest();
+      if (id !== latest) return;
+      $("results").replaceChildren(...repos.map(card));
+      $("status").textContent = repos.length
+        ? `أحدث المشاريع (${repos.length}) بدون اعتبار للنجوم. أغلبها لم يقيّمه أحد بعد، فراجعها قبل التثبيت.`
+        : "لا توجد نتائج. جرّب كلمة إنجليزية أبسط، أو «كل المواضيع».";
+      return;
+    }
     const data = await search(query, page + 1);
     if (id !== latest) return;
     page++;
@@ -194,12 +238,13 @@ async function loadPage() {
 }
 
 function reset() {
-  const days = Number($("days").value);
+  newest = $("days").value === "new";
+  const days = newest ? 0 : Number($("days").value);
   const parts = [$("text").value.trim()];
   if ($("topic").value) parts.push(`topic:${$("topic").value}`);
   if ($("language").value) parts.push(`language:${$("language").value}`);
   if (days) parts.push(`created:>=${new Date(Date.now() - days * 864e5).toISOString().slice(0, 10)}`);
-  query = parts.filter(Boolean).join(" ") || "stars:>1";
+  query = parts.filter(Boolean).join(" ") || (newest ? "" : "stars:>1");
   page = 0;
   shown = new Set();
   $("results").replaceChildren();
