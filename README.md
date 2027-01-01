@@ -36,6 +36,23 @@ Discover the newest, most-starred AI projects on GitHub, with an Arabic interfac
 
 للاستخدام من جهازك، حمّل ملف `index.html` وافتحه بدبل كليك. لا يحتاج تثبيتًا، فقط متصفح وإنترنت.
 
+## إضافة المتصفح
+
+إضافة لمتصفحات Chrome وBrave وEdge على الكمبيوتر. افتح أي مشروع على GitHub واضغط أيقونة AI Radar، فترى نوعه ونجومه وآخر تحديث له ورخصته، مع زر للشرح بالعربي وزر للترجمة. ويمكنك حفظ المشاريع التي تعجبك في المفضلة.
+
+<img src="extension.png" alt="نافذة إضافة AI Radar تعرض معلومات مشروع على GitHub" width="380">
+
+### [⬇️ تحميل الإضافة](https://github.com/aalnaji2027/ai-radar/raw/main/ai-radar-extension.zip)
+
+**طريقة التثبيت:**
+
+1. حمّل الملف وفك الضغط عنه. لا تحذف المجلد بعد التثبيت.
+2. افتح صفحة الإضافات: `chrome://extensions` أو `brave://extensions` أو `edge://extensions`
+3. فعّل **Developer mode**.
+4. اضغط **Load unpacked** واختر مجلد `ai-radar-extension`.
+
+**الصلاحيات:** تعرف الإضافة عنوان الصفحة المفتوحة فقط عندما تضغط الأيقونة، وتطلب معلومات المشروع من GitHub، وتحفظ المفضلة على جهازك.
+
 ## ملاحظات
 
 - كثرة النجوم لا تعني أن المشروع آمن. راجع أي مشروع قبل تثبيته.
@@ -48,4 +65,12 @@ Discover the newest, most-starred AI projects on GitHub, with an Arabic interfac
 
 AI Radar is a single HTML file with no build step and no dependencies to install. It queries the GitHub Search API from your browser and lists projects by stars. You can search and filter by topic, creation date and programming language.
 
+### Browser extension
+
+For Chrome, Brave and Edge on desktop. Open any GitHub repository and click the AI Radar icon to see its type, stars, last update and license in Arabic, and to save it to your favorites. [Download the zip](https://github.com/aalnaji2027/ai-radar/raw/main/ai-radar-extension.zip), unzip it, then load the folder with **Load unpacked** in your browser's extensions page (Developer mode on).
+
 **Built with:** HTML, CSS, JavaScript, GitHub REST API
+
+## Copyright
+
+© 2026 Ali Alnaji. All rights reserved. · جميع الحقوق محفوظة.
