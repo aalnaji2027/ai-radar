@@ -31,7 +31,7 @@ Discover the newest, most-starred AI projects on GitHub, with an Arabic interfac
 ## طريقة الاستخدام
 
 1. افتح [AI Radar](https://aalnaji2027.github.io/ai-radar/).
-2. اختر الموضوع والمدة، أو ابحث بكلمة إنجليزية مثل `excel`.
+2. اختر الموضوع والمدة، أو ابحث بكلمة إنجليزية مثل `agent`.
 3. اضغط على أي مشروع لفتح صفحته، أو على «اشرح لي بالعربي».
 
 للاستخدام من جهازك، حمّل ملف `index.html` وافتحه بدبل كليك. لا يحتاج تثبيتًا، فقط متصفح وإنترنت.
