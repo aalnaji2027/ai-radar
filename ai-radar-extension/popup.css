@@ -1,0 +1,32 @@
+:root{color-scheme:dark;--champagne:#F0E6D2;--gold:#C6A227;--noir:#141210;--panel:#1f1c18;--line:#3a352c;--muted:#b5ac9a}
+*{box-sizing:border-box}
+body{width:380px;margin:0;background:var(--noir);color:var(--champagne);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0}
+h1{margin:0;font-size:24px;line-height:1.2;font-weight:800}
+h1 span{color:var(--gold)}
+header a{color:var(--gold);font-size:14px}
+main{padding:12px 16px 16px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#status{margin:0 0 12px;color:var(--muted)}
+#project{padding:18px;margin-bottom:16px;border-radius:18px;background:var(--champagne);color:var(--noir)}
+#project :focus-visible{outline-color:var(--noir)}
+#project h2{margin:0;font-size:20px;line-height:1.3;text-align:right;overflow-wrap:anywhere}
+#project p{margin:10px 0;text-align:right;overflow-wrap:anywhere}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kinds span{padding:2px 10px;font-size:13px;border:1px solid currentColor;border-radius:99px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:12px 0}
+dd{margin:0;font-weight:700}
+.warn{padding:8px 12px;border-radius:10px;background:var(--noir);color:var(--champagne);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions>*{padding:8px 14px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;color:var(--noir);background:none;border:1px solid var(--noir);border-radius:12px}
+.actions .primary{color:var(--champagne);background:var(--noir)}
+.actions [aria-pressed=true]{background:var(--gold)}
+main section>h2{margin:0 0 6px;font-size:16px}
+#count{color:var(--muted);font-weight:400}
+ul{margin:0;padding:0;list-style:none}
+li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+li a{flex:1;min-width:0;color:var(--champagne);text-align:right;overflow-wrap:anywhere}
+li button{width:32px;height:32px;font:inherit;color:var(--muted);background:none;border:0;border-radius:8px;cursor:pointer}
+li button:hover{color:var(--champagne);background:var(--panel)}
+.empty{color:var(--muted)}
