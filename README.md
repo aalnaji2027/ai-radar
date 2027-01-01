@@ -49,7 +49,8 @@ Discover the newest, most-starred AI projects on GitHub, with an Arabic interfac
 1. حمّل الملف وفك الضغط عنه. لا تحذف المجلد بعد التثبيت.
 2. افتح صفحة الإضافات: `chrome://extensions` أو `brave://extensions` أو `edge://extensions`
 3. فعّل **Developer mode**.
-4. اضغط **Load unpacked** واختر مجلد `ai-radar-extension`.
+4. اضغط **Load unpacked** واختر مجلد `ai-radar-extension`. لا تضغط **Pack extension**، فهو لا يثبّت الإضافة.
+5. لإظهار الأيقونة، اضغط 🧩 بجانب شريط العنوان، ثم علامة التثبيت بجانب **AI Radar**.
 
 **الصلاحيات:** تعرف الإضافة عنوان الصفحة المفتوحة فقط عندما تضغط الأيقونة، وتطلب معلومات المشروع من GitHub، وتحفظ المفضلة على جهازك.
 
@@ -67,7 +68,7 @@ AI Radar is a single HTML file with no build step and no dependencies to install
 
 ### Browser extension
 
-For Chrome, Brave and Edge on desktop. Open any GitHub repository and click the AI Radar icon to see its type, stars, last update and license in Arabic, and to save it to your favorites. [Download the zip](https://github.com/aalnaji2027/ai-radar/raw/main/ai-radar-extension.zip), unzip it, then load the folder with **Load unpacked** in your browser's extensions page (Developer mode on).
+For Chrome, Brave and Edge on desktop. Open any GitHub repository and click the AI Radar icon to see its type, stars, last update and license in Arabic, and to save it to your favorites. [Download the zip](https://github.com/aalnaji2027/ai-radar/raw/main/ai-radar-extension.zip), unzip it, then load the folder with **Load unpacked** in your browser's extensions page (Developer mode on). To keep the icon visible, click the puzzle icon next to the address bar and pin AI Radar.
 
 **Built with:** HTML, CSS, JavaScript, GitHub REST API
 
